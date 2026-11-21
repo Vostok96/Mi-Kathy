@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Mi Kathy | Denis &amp; Kathy • Nuestro Universo</title>
+
+  <!-- Supresión inmediata de insignia inyectada de Netlify -->
+  <style>
+    #nl-badge-frame, #nl-hud-frame, iframe[id^="nl-"], iframe[title*="Netlify" i] {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      position: absolute !important;
+      top: -99999px !important;
+      left: -99999px !important;
+    }
+  </style>
+  <script>
+    (function () {
+      const origCreate = document.createElement;
+      document.createElement = function (tag, opt) {
+        const el = origCreate.call(document, tag, opt);
+        if (tag && typeof tag === "string" && tag.toLowerCase() === "iframe") {
+          const origSet = el.setAttribute;
+          el.setAttribute = function (name, val) {
+            if (name === "id" && (val === "nl-badge-frame" || val === "nl-hud-frame")) {
+              el.style.display = "none";
+              setTimeout(() => el.remove(), 0);
+            }
+            return origSet.call(el, name, val);
+          };
+        }
+        return el;
+      };
+      const obs = new MutationObserver((mutations) => {
+        for (const m of mutations) {
+          for (const n of m.addedNodes) {
+            if (n.nodeType !== 1) continue;
+            if (
+              n.id === "nl-badge-frame" ||
+              n.id === "nl-hud-frame" ||
+              (n.tagName === "IFRAME" && n.title && n.title.indexOf("Netlify") !== -1) ||
+              (n.tagName === "SCRIPT" && n.src && n.src.indexOf("/hud") !== -1)
+            ) {
+              n.remove();
+            }
+          }
+        }
+      });
+      obs.observe(document.documentElement, { childList: true, subtree: true });
+    })();
+  </script>
+
+  <meta name="description" content="Nuestro universo digital: nuestra historia, nuestro atlas de recuerdos, nuestras metas, nuestros vuelos y nuestro buzón. Hecho con todo mi amor para ti, Kathy." />
+  <meta name="theme-color" content="#fff5f8" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+
+  <meta property="og:title" content="Para ti, mi Kathy | Denis & Kathy" />
+  <meta property="og:description" content="Lo arriesgo todo por ti. Nuestra historia, nuestros lugares, nuestras metas y nuestro puente de paz." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/images/hero-kiss.jpg" />
+
+  <!-- Tipografías editoriales -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet para el Atlas interactivo -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: "#fff5f8",
+            rose: {
+              DEFAULT: "#e67696",
+              soft: "#fbdde6",
+              mist: "#fff0f4",
+              deep: "#bd4b6d",
+            },
+            berry: "#77394c",
+            gold: {
+              light: "#f5d485",
+              DEFAULT: "#b98a3b",
+              dark: "#8c631e",
+            },
+            ink: "#2c2427",
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', "Georgia", "serif"],
+            sans: ['"Montserrat"', "Arial", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="text-ink antialiased selection:bg-rose-soft selection:text-berry">
+
+  <!-- Partículas suaves (pétalos y destellos dorados) -->
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- Contenedor de avisos Toast -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- =========================================================
+       PANTALLA 0: SOBRE 3D DE APERTURA CON LACRE DORADO D & K
+  ========================================================= -->
+  <div id="envelope-screen">
+    <div class="text-center mb-7 px-4 max-w-md">
+      <span class="inline-block px-4 py-1 text-[10px] tracking-[0.26em] font-sans font-semibold text-berry uppercase bg-white/80 backdrop-blur-sm rounded-full border border-gold/40 shadow-sm mb-3">
+        RyM • Edición Única
+      </span>
+      <h1 class="font-serif text-4xl sm:text-5xl text-berry font-bold tracking-tight leading-tight">
+        Para ti, <span class="italic font-normal text-rose-deep">mi Kathy</span>
+      </h1>
+      <p class="font-sans text-xs sm:text-sm text-stone-600 mt-2 font-normal">
+        Nuestro rincón eterno, hecho con todo el amor de Denis para ti.
+      </p>
+    </div>
+
+    <div class="envelope-wrapper" id="envelope-trigger" role="button" aria-label="Abrir sobre de Denis para Kathy" tabindex="0">
+      <div class="envelope-back"></div>
+      <div class="envelope-flap-left"></div>
+      <div class="envelope-flap-right"></div>
+      <div class="envelope-flap-bottom"></div>
+      <div class="envelope-flap-top"></div>
+
+      <div class="wax-seal" id="wax-seal-btn">
+        <svg class="w-5 h-5 text-amber-100 drop-shadow" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+        </svg>
+        <span class="text-[11px] font-serif font-bold text-amber-100 tracking-widest mt-0.5">D &amp; K</span>
+      </div>
+    </div>
+
+    <div class="mt-8 text-center animate-bounce">
+      <span class="inline-flex items-center gap-2 text-[11px] font-semibold tracking-widest uppercase text-berry bg-white/85 backdrop-blur px-5 py-2.5 rounded-full border border-rose-deep/30 shadow-md">
+        <span>Toca el sello para entrar</span>
+        <svg class="w-4 h-4 text-rose-deep" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" />
+        </svg>
+      </span>
+    </div>
+  </div>
+
+  <!-- AUDIO OFICIAL: Lo arriesgo todo — Bruno Mars (Versión en Español) -->
+  <audio id="romantic-audio" preload="auto" loop>
+    <source src="assets/audio/lo-arriesgo-todo.mp3" type="audio/mpeg" />
+    <source src="assets/audio/lo-arriesgo-todo.webm" type="audio/webm" />
+  </audio>
+
+  <!-- =========================================================
+       BARRA SUPERIOR FLOTANTE: IDENTIDAD (PIN) + MÚSICA
+  ========================================================= -->
+  <div class="top-bar">
+    <!-- Botón de Identidad / PIN -->
+    <button id="identity-pill" type="button" class="glass-pill rounded-full px-3 py-1.5 flex items-center gap-2 text-xs font-medium text-berry hover:border-rose-deep/60 transition">
+      <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 flex-shrink-0" title="Estado de sincronización"></span>
+      <span id="identity-label" class="font-semibold truncate max-w-[125px]">🔒 Identificarme</span>
+    </button>
+
+    <!-- Reproductor Vinilo Compacto -->
+    <div class="glass-pill rounded-full pl-1.5 pr-2.5 py-1 flex items-center gap-2">
+      <div class="vinyl-disc" id="vinyl-disc">
+        <div class="vinyl-center"></div>
+      </div>
+      <div class="hidden xs:flex sm:flex flex-col text-left leading-tight">
+        <span class="text-[11px] font-serif font-bold text-berry truncate max-w-[120px]">Lo arriesgo todo</span>
+        <span id="audio-sublabel" class="text-[9px] font-sans text-stone-500 uppercase tracking-wider">Bruno Mars • Español</span>
+      </div>
+      <button id="toggle-audio-btn" type="button" class="p-1.5 text-berry hover:text-rose-deep transition" aria-label="Reproducir o pausar música">
+        <svg id="play-icon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+        <svg id="pause-icon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" /></svg>
+      </button>
+      <a id="audio-fallback-link" href="https://www.youtube.com/results?search_query=Lo+arriesgo+todo+Bruno+Mars+version+en+espanol" target="_blank" rel="noopener noreferrer" class="hidden text-[10px] font-semibold text-rose-deep underline pr-1" title="Escuchar mientras subes el archivo MP3">
+        ▶
+      </a>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       CONTENIDO PRINCIPAL (5 PESTAÑAS TIPO APP)
+  ========================================================= -->
+  <main class="relative z-10 w-full max-w-5xl mx-auto px-4 pt-20 sm:pt-24 pb-8">
+
+    <!-- =======================================================
+         PESTAÑA 1: INICIO (HERO, CARTA, CONTADORES, ACTA, GALERÍA)
+    ======================================================= -->
+    <section id="tab-inicio" class="tab-view active">
+
+      <!-- Banner de enfriamiento activo (solo visible si alguien activó pausa con amor) -->
+      <div id="global-cooldown-banner" class="hidden mb-6 gold-border-card p-4 text-center">
+        <p class="text-[11px] uppercase tracking-[0.2em] text-gold-dark font-bold">🕊️ Pausa con amor activa</p>
+        <p id="global-cooldown-text" class="font-serif text-lg text-berry mt-1"></p>
+        <p id="global-cooldown-timer" class="text-xs font-sans font-semibold text-rose-deep mt-1"></p>
+      </div>
+
+      <!-- Hero Editorial -->
+      <header class="text-center max-w-3xl mx-auto mb-10">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/85 border border-gold/40 shadow-sm mb-5 backdrop-blur">
+          <span class="text-gold text-xs">✦</span>
+          <span class="text-[10px] sm:text-xs font-sans tracking-[0.22em] uppercase font-semibold text-berry">
+            Denis &amp; Kathy • Desde el 5 de Diciembre
+          </span>
+          <span class="text-gold text-xs">✦</span>
+        </div>
+
+        <h1 class="font-serif text-4xl sm:text-6xl md:text-7xl text-berry font-bold tracking-tight leading-[1.05]">
+          Para ti, <span class="gold-shimmer italic font-normal">mi Kathy</span>
+        </h1>
+        <p class="font-serif text-xl sm:text-2xl text-rose-deep italic mt-3">
+          De Yungay a Huaraz, de Lima a Andahuaylas... siempre eligiéndote a ti.
+        </p>
+
+        <div class="flex items-center justify-center gap-3 my-6">
+          <div class="h-[1px] w-16 bg-gradient-to-r from-transparent to-gold"></div>
+          <svg class="w-5 h-5 text-rose-deep heart-beat" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" />
+          </svg>
+          <div class="h-[1px] w-16 bg-gradient-to-l from-transparent to-gold"></div>
+        </div>
+      </header>
+
+      <!-- Carta Central -->
+      <div class="max-w-3xl mx-auto mb-12">
+        <div class="relative lux-card p-7 sm:p-12">
+          <div class="absolute top-3 left-3 w-7 h-7 border-t-2 border-l-2 border-gold/50 rounded-tl-lg"></div>
+          <div class="absolute top-3 right-3 w-7 h-7 border-t-2 border-r-2 border-gold/50 rounded-tr-lg"></div>
+          <div class="absolute bottom-3 left-3 w-7 h-7 border-b-2 border-l-2 border-gold/50 rounded-bl-lg"></div>
+          <div class="absolute bottom-3 right-3 w-7 h-7 border-b-2 border-r-2 border-gold/50 rounded-br-lg"></div>
+
+          <div class="text-center">
+            <span class="font-serif italic text-rose-deep text-lg block mb-3">
+              «Por ti lo arriesgo todo, hoy y siempre»
+            </span>
+            <blockquote class="font-serif text-2xl sm:text-3xl text-stone-800 leading-relaxed my-4">
+              “Llegué a Yungay sin querer conocer a nadie, y terminaste convirtiéndote en mi hogar, mi aventura favorita y la mujer con la que quiero construir toda mi vida. Ni la distancia ni el orgullo podrán más que lo que sentimos.”
+            </blockquote>
+            <div class="mt-6 pt-5 border-t border-rose-soft flex flex-col items-center">
+              <span class="text-[11px] uppercase tracking-[0.2em] text-stone-400">Con todo mi amor,</span>
+              <span class="font-serif text-2xl font-bold text-berry mt-0.5">Denis</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LÍNEA DE TIEMPO: TRES LATIDOS + TARJETA DE MATRIMONIO CON ACTA -->
+      <section class="mb-14">
+        <div class="text-center mb-7">
+          <span class="text-[11px] uppercase tracking-[0.24em] text-rose-deep font-semibold">Nuestra línea de tiempo</span>
+          <h2 class="font-serif text-3xl sm:text-4xl text-berry font-bold mt-1">Tres latidos de nuestra historia</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- Hito 1 -->
+          <article class="lux-card p-6 text-center flex flex-col justify-between">
+            <div>
+              <span class="inline-flex w-10 h-10 rounded-full bg-rose-mist border border-rose-soft items-center justify-center text-rose-deep mb-3">♥</span>
+              <p class="text-[10px] uppercase tracking-[0.2em] text-stone-500 font-semibold">Nuestro primer capítulo</p>
+              <h3 class="font-serif text-2xl font-bold text-berry mt-1">Nuestra aventura empezó</h3>
+              <p class="font-serif italic text-lg text-rose-deep mb-4">5 de diciembre de 2025</p>
+            </div>
+            <div class="timer-grid">
+              <div class="timer-cell"><strong id="aventura-dias">0</strong><span>Días</span></div>
+              <div class="timer-cell"><strong id="aventura-horas">0</strong><span>Hrs</span></div>
+              <div class="timer-cell"><strong id="aventura-minutos">0</strong><span>Min</span></div>
+              <div class="timer-cell"><strong id="aventura-segundos">0</strong><span>Seg</span></div>
+            </div>
+          </article>
+
+          <!-- Hito 2 -->
+          <article class="lux-card p-6 text-center border-rose-deep/30 flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-gold via-rose-deep to-gold"></div>
+            <div>
+              <span class="inline-flex w-10 h-10 rounded-full bg-rose-deep text-white items-center justify-center mb-3 shadow-md heart-beat">♥</span>
+              <p class="text-[10px] uppercase tracking-[0.2em] text-rose-deep font-semibold">El día de nuestro sí</p>
+              <h3 class="font-serif text-2xl font-bold text-berry mt-1">Novios desde</h3>
+              <p class="font-serif italic text-lg text-rose-deep mb-4">1 de marzo de 2026</p>
+            </div>
+            <div class="timer-grid">
+              <div class="timer-cell"><strong id="novios-dias">0</strong><span>Días</span></div>
+              <div class="timer-cell"><strong id="novios-horas">0</strong><span>Hrs</span></div>
+              <div class="timer-cell"><strong id="novios-minutos">0</strong><span>Min</span></div>
+              <div class="timer-cell"><strong id="novios-segundos">0</strong><span>Seg</span></div>
+            </div>
+          </article>
+
+          <!-- Hito 3: TARJETA DE MATRIMONIO + ACTA DE COMPROMISO -->
+          <article class="gold-border-card p-6 text-center flex flex-col justify-between relative">
+            <div>
+              <span class="inline-flex w-10 h-10 rounded-full bg-amber-50 border border-gold/50 items-center justify-center text-gold text-lg mb-3">💍</span>
+              <p class="text-[10px] uppercase tracking-[0.2em] text-gold-dark font-bold">Nuestra promesa eterna</p>
+              <h3 class="font-serif text-2xl font-bold text-berry mt-1">Esposos</h3>
+              <p class="text-[11px] uppercase tracking-[0.18em] text-rose-deep font-bold mt-1">Próximamente</p>
+              <p class="text-xs text-stone-600 mt-2 leading-relaxed">
+                Un para siempre con acta oficial: cero peleas para herirnos y jamás irnos a dormir enojados.
+              </p>
+            </div>
+            <div class="mt-4">
+              <div id="pact-mini-status" class="text-[11px] font-medium text-stone-600 mb-3"></div>
+              <button id="open-pact-btn" type="button" class="love-btn w-full rounded-full px-4 py-2.5 text-white text-xs font-semibold tracking-wider uppercase">
+                📜 Abrir Acta de Compromiso
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Contador opcional de próximo reencuentro -->
+        <div class="mt-5 lux-card p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-3 text-center sm:text-left">
+            <span class="w-10 h-10 rounded-full bg-rose-mist flex items-center justify-center text-xl flex-shrink-0">✈️</span>
+            <div>
+              <p class="text-[10px] uppercase tracking-[0.2em] text-rose-deep font-bold">Próximo reencuentro</p>
+              <p id="reunion-summary" class="font-serif text-xl font-bold text-berry">Definir fecha de nuestro próximo abrazo</p>
+            </div>
+          </div>
+          <button id="edit-reunion-btn" type="button" class="px-4 py-2 rounded-full border border-gold/40 bg-white text-xs font-semibold text-berry hover:bg-rose-mist transition">
+            Editar fecha
+          </button>
+        </div>
+      </section>
+
+      <!-- FRASE MUSICAL: BRUNO MARS -->
+      <section class="py-9 px-6 rounded-2xl bg-gradient-to-r from-rose-mist via-white to-rose-mist border border-rose-soft text-center mb-14 shadow-sm">
+        <p class="font-serif text-2xl sm:text-3xl text-berry italic leading-snug max-w-2xl mx-auto">
+          “Por ti lo arriesgo todo… porque a tu lado entendí que amar vale cada kilómetro y cada intento.”
+        </p>
+        <span class="text-[11px] uppercase tracking-[0.22em] text-gold-dark font-semibold mt-3 block">
+          ♪ Lo arriesgo todo — Bruno Mars (Versión en Español)
+        </span>
+      </section>
+
+      <!-- POLAROIDS DESTACADAS -->
+      <section class="mb-14">
+        <div class="text-center mb-8">
+          <span class="text-[11px] uppercase tracking-[0.24em] text-rose-deep font-semibold">Momentos Inolvidables</span>
+          <h2 class="font-serif text-3xl sm:text-4xl text-berry font-bold mt-1">Nuestras Favoritas</h2>
+          <p class="text-xs text-stone-500 mt-1">Toca cualquier foto para abrirla en grande y deslizar.</p>
+        </div>
+        <div id="polaroid-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </section>
+
+      <!-- REELS / VIDEOS DE AMOR -->
+      <section class="mb-14">
+        <div class="text-center mb-8">
+          <span class="text-[11px] uppercase tracking-[0.24em] text-rose-deep font-semibold">En Movimiento</span>
+          <h2 class="font-serif text-3xl sm:text-4xl text-berry font-bold mt-1">Risas, Besos y Locuras</h2>
+        </div>
+        <div id="videos-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+      </section>
+
+      <!-- COLECCIÓN COMPLETA + COLLAGE -->
+      <section class="mb-14">
+        <div class="text-center mb-8">
+          <span class="text-[11px] uppercase tracking-[0.24em] text-rose-deep font-semibold">Galería Completa</span>
+          <h2 class="font-serif text-3xl sm:text-4xl text-berry font-bold mt-1">Cada Instante Cuenta</h2>
+        </div>
+        <div id="full-photo-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4"></div>
+      </section>
+
+      <!-- LATIDOS DE AMOR -->
+      <section class="max-w-xl mx-auto text-center mb-10">
+        <div class="lux-card p-7">
+          <h3 class="font-serif text-2xl sm:text-3xl text-berry font-bold">¿Sientes cuánto te amo, Kathy?</h3>
+          <p class="text-xs text-stone-600 mt-1 mb-5">Toca el corazón para enviarnos un latido a distancia (Huaraz ↔ Andahuaylas).</p>
+          <button id="send-love-btn" type="button" class="love-btn px-7 py-3 rounded-full text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2">
+            <svg class="w-5 h-5 heart-beat" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" />
+            </svg>
+            <span>Enviar un latido</span>
+          </button>
+          <p class="text-xs text-stone-500 mt-4">
+            Latidos compartidos: <strong id="hearts-count" class="text-rose-deep text-sm">24</strong>
+          </p>
+        </div>
+      </section>
+
+      <!-- Pie de página -->
+      <footer class="pt-8 pb-6 border-t border-rose-soft text-center">
+        <p class="font-serif text-2xl font-bold text-berry">Denis &amp; Kathy</p>
+        <p class="text-xs text-stone-500 italic mt-1">“Nuestra conexión es más fuerte que un enlace covalente.”</p>
+        <p class="text-[10px] uppercase tracking-[0.24em] text-gold-dark mt-3 font-semibold">RyM • Hecho con amor eterno</p>
+      </footer>
+    </section>
+
+    <!-- =======================================================
+         PESTAÑA 2: NUESTRA HISTORIETA ILUSTRADA
+    ======================================================= -->
+    <section id="tab-historia" class="tab-view">
+      <header class="text-center max-w-2xl mx-auto mb-8">
+        <span class="text-[11px] uppercase tracking-[0.24em] text-rose-deep font-semibold">Novela Gráfica de Nosotros</span>
+        <h2 class="font-serif text-4xl sm:text-5xl text-berry font-bold mt-1">Nuestra Historieta</h2>
+        <p class="text-xs sm:text-sm text-stone-600 mt-2">
+          Desde mi “modo antisocial” en Yungay hasta nuestros vuelos entre montañas. Capítulo por capítulo, con risas, lágrimas y verdad.
+        </p>
+      </header>
+
+      <!-- Navegador rápido de capítulos -->
+      <div id="comic-pills" class="flex gap-2 overflow-x-auto pb-3 mb-6 thin-scroll"></div>
+
+      <!-- Tarjeta Principal de Viñeta Activa -->
+      <div id="comic-stage" class="max-w-3xl mx-auto mb-6"></div>
+
+      <!-- Controles Anterior / Siguiente -->
+      <div class="max-w-3xl mx-auto flex items-center justify-between gap-3 mb-10">
+        <button id="comic-prev-btn" type="button" class="px-5 py-2.5 rounded-full bg-white border border-gold/40 text-xs font-semibold text-berry shadow-sm hover:bg-rose-mist transition">
+          ← Anterior
+        </button>
+        <span id="comic-progress-label" class="text-xs font-semibold text-stone-500"></span>
+        <button id="comic-next-btn" type="button" class="love-btn px-5 py-2.5 rounded-full text-white text-xs font-semibold">
+          Siguiente →
+        </button>
+      </div>
+
+      <!-- Vista completa en tira vertical -->
+      <div class="text-center mb-4">
+        <button id="toggle-all-comic-btn" type="button" class="text-xs font-semibold text-rose-deep underline">
+          Ver todos los capítulos en tira completa
+        </button>
+      </div>
+      <div id="comic-all-grid" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    </section>
+
+    <!-- =======================================================
+         PESTAÑA 3: ATLAS DE LUGARES VISITADOS (EVOLUCIÓN ALBUM-KATHY)
+    ======================================================= -->
+    <section id="tab-atlas" class="tab-view">
+      <header class="text-center max-w-2xl mx-auto mb-7">
+        <span class="text-[11px] uppercase tracking-[0.24em] text-rose-deep font-semibold">Nuestro Recorrido</span>
+        <h2 class="font-serif text-4xl sm:text-5xl text-berry font-bold mt-1">Atlas de Recuerdos</h2>
+        <p class="text-xs sm:text-sm text-stone-600 mt-2">
+          Cada corazón guarda una parada de nuestra historia: de Yungay y Huaraz al mar de Trujillo, Chiclayo, Lima y Andahuaylas.
+        </p>
+      </header>
+
+      <div class="lux-card overflow-hidden mb-6">
+        <div class="relative">
+          <div class="absolute top-3 right-3 z-[500] flex flex-wrap gap-2 justify-end">
+            <button id="atlas-fit-btn" type="button" class="px-3.5 py-2 rounded-full bg-white/95 border border-gold/40 shadow-md text-[11px] font-bold uppercase tracking-wider text-berry hover:bg-rose-mist transition">
+              ⌖ Ver todo
+            </button>
+            <button id="atlas-random-btn" type="button" class="px-3.5 py-2 rounded-full bg-gradient-to-r from-berry to-rose-deep text-white shadow-md text-[11px] font-bold uppercase tracking-wider hover:opacity-95 transition">
+              ✦ Sorpresa
+            </button>
+          </div>
+          <div id="atlas-map"></div>
+        </div>
+
+        <div class="p-4 sm:p-5 bg-white/85 border-t border-rose-soft">
+          <p class="text-[10px] uppercase tracking-[0.2em] text-rose-deep font-bold mb-2">Elige una parada (16 rincones)</p>
+          <div id="atlas-places-list" class="flex items-center gap-2 overflow-x-auto pb-2 thin-scroll"></div>
+        </div>
+      </div>
+
+      <!-- Tarjeta destacada del lugar seleccionado -->
+      <div id="atlas-selected-card" class="lux-card p-5 hidden"></div>
+    </section>
+
+    <!-- =======================================================
+         PESTAÑA 4: VIAJES EN AVIÓN + METAS + DESTINOS POR CONOCER
+    ======================================================= -->
+    <section id="tab-viajes" class="tab-view">
+      <header class="text-center max-w-2xl mx-auto mb-8">
+        <span class="text-[11px] uppercase tracking-[0.24em] text-rose-deep font-semibold">Nuestros Cielos y Sueños</span>
+        <h2 class="font-serif text-4xl sm:text-5xl text-berry font-bold mt-1">Vuelos, Metas &amp; Destinos</h2>
+      </header>
+
+      <!-- 1. MARCADOR DE VIAJES EN AVIÓN: ¿QUIÉN VA GANANDO? -->
+      <div class="gold-border-card p-6 sm:p-8 mb-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="text-[10px] uppercase tracking-[0.22em] text-gold-dark font-bold">✈️ Duelo Aéreo del Amor</span>
+            <h3 class="font-serif text-3xl text-berry font-bold">¿Quién va ganando en vuelos?</h3>
+          </div>
+          <span id="flight-leader-badge" class="px-3.5 py-1.5 rounded-full bg-rose-mist border border-rose-deep/30 text-xs font-bold text-berry"></span>
+        </div>
+
+        <p class="text-xs text-stone-500 mb-5">
+          Huaraz ✈️ Lima ✈️ Ayacucho 🚐 Andahuaylas — cada viaje cuenta para demostrar que la distancia no nos detiene.
+        </p>
+
+        <!-- Marcador Kathy vs Denis -->
+        <div class="grid grid-cols-2 gap-4 mb-5">
+          <div id="card-score-kathy" class="rounded-2xl p-4 sm:p-5 bg-white border border-rose-soft text-center shadow-sm relative">
+            <span id="crown-kathy" class="hidden absolute -top-3 left-1/2 -translate-x-1/2 text-xl">👑</span>
+            <p class="text-xs font-bold uppercase tracking-widest text-rose-deep">Kathy</p>
+            <p id="score-kathy" class="font-serif text-5xl sm:text-6xl font-bold text-berry my-1">10</p>
+            <p class="text-[11px] text-stone-500 mb-3">viajes en avión</p>
+            <div class="flex items-center justify-center gap-2">
+              <button data-flight-who="kathy" data-flight-delta="-1" type="button" class="flight-btn w-9 h-9 rounded-full border border-rose-soft bg-rose-mist/60 text-berry font-bold hover:bg-rose-soft">−</button>
+              <button data-flight-who="kathy" data-flight-delta="1" type="button" class="flight-btn px-4 h-9 rounded-full love-btn text-white text-xs font-semibold">+1 Viaje</button>
+            </div>
+          </div>
+
+          <div id="card-score-denis" class="rounded-2xl p-4 sm:p-5 bg-white border border-rose-soft text-center shadow-sm relative">
+            <span id="crown-denis" class="hidden absolute -top-3 left-1/2 -translate-x-1/2 text-xl">👑</span>
+            <p class="text-xs font-bold uppercase tracking-widest text-berry">Denis</p>
+            <p id="score-denis" class="font-serif text-5xl sm:text-6xl font-bold text-berry my-1">4</p>
+            <p class="text-[11px] text-stone-500 mb-3">viajes en avión</p>
+            <div class="flex items-center justify-center gap-2">
+              <button data-flight-who="denis" data-flight-delta="-1" type="button" class="flight-btn w-9 h-9 rounded-full border border-rose-soft bg-rose-mist/60 text-berry font-bold hover:bg-rose-soft">−</button>
+              <button data-flight-who="denis" data-flight-delta="1" type="button" class="flight-btn px-4 h-9 rounded-full love-btn text-white text-xs font-semibold">+1 Viaje</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra comparativa -->
+        <div class="w-full h-3.5 rounded-full bg-rose-soft/70 overflow-hidden flex shadow-inner">
+          <div id="flight-bar-kathy" class="h-full bg-gradient-to-r from-rose-deep to-rose transition-all duration-500" style="width: 71%"></div>
+          <div id="flight-bar-denis" class="h-full bg-gradient-to-r from-gold to-gold-light transition-all duration-500" style="width: 29%"></div>
+        </div>
+        <p id="flight-commentary" class="text-center text-xs font-medium text-stone-600 mt-3"></p>
+      </div>
+
+      <!-- 2. METAS COMO PAREJA -->
+      <div class="lux-card p-6 sm:p-8 mb-8">
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+          <div>
+            <span class="text-[10px] uppercase tracking-[0.22em] text-rose-deep font-bold">Nuestro Proyecto de Vida</span>
+            <h3 class="font-serif text-3xl text-berry font-bold">Metas por Cumplir Juntos</h3>
+          </div>
+          <span id="goals-progress-text" class="text-xs font-bold text-gold-dark bg-amber-50 border border-gold/30 px-3 py-1 rounded-full"></span>
+        </div>
+
+        <div class="w-full h-2.5 rounded-full bg-rose-mist overflow-hidden mb-5">
+          <div id="goals-progress-bar" class="h-full bg-gradient-to-r from-berry via-rose-deep to-gold transition-all duration-500" style="width: 25%"></div>
+        </div>
+
+        <p class="text-[11px] text-stone-500 mb-4">Toca una meta para actualizar su estado: Pendiente → A medias → Logrado.</p>
+
+        <div id="goals-list" class="space-y-2.5 mb-6"></div>
+
+        <!-- Agregar nueva meta -->
+        <form id="add-goal-form" class="flex flex-col sm:flex-row gap-2.5 pt-4 border-t border-rose-soft">
+          <input id="new-goal-input" type="text" placeholder="Agregar una nueva meta juntos..." class="flex-1 px-4 py-2.5 rounded-full bg-rose-mist/60 border border-rose-soft text-xs sm:text-sm focus:outline-none focus:border-rose-deep" required />
+          <select id="new-goal-cat" class="px-4 py-2.5 rounded-full bg-white border border-rose-soft text-xs font-semibold text-berry focus:outline-none">
+            <option value="Sueños">Sueños</option>
+            <option value="Hogar">Hogar</option>
+            <option value="Futuro">Futuro</option>
+            <option value="Amor">Amor</option>
+            <option value="Familia">Familia</option>
+          </select>
+          <button type="submit" class="love-btn px-5 py-2.5 rounded-full text-white text-xs font-semibold">
+            + Agregar
+          </button>
+        </form>
+      </div>
+
+      <!-- 3. DESTINOS POR CONOCER (AGREGABLES MANUALMENTE) -->
+      <div class="lux-card p-6 sm:p-8">
+        <div class="mb-5">
+          <span class="text-[10px] uppercase tracking-[0.22em] text-rose-deep font-bold">Lista Abierta de Escapadas</span>
+          <h3 class="font-serif text-3xl text-berry font-bold">Destinos por Conocer</h3>
+          <p class="text-xs text-stone-500 mt-1">¿Se te ocurrió Cusco, Máncora o algún pueblito? Agrégalo aquí y lo tachamos cuando lleguemos.</p>
+        </div>
+
+        <form id="add-dest-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-6">
+          <input id="new-dest-name" type="text" placeholder="Ej. Cusco, Paracas, Punta Sal..." class="sm:col-span-4 px-4 py-2.5 rounded-2xl bg-rose-mist/60 border border-rose-soft text-xs sm:text-sm focus:outline-none focus:border-rose-deep" required />
+          <input id="new-dest-note" type="text" placeholder="¿Qué sueño o plan haremos allá?" class="sm:col-span-6 px-4 py-2.5 rounded-2xl bg-rose-mist/60 border border-rose-soft text-xs sm:text-sm focus:outline-none focus:border-rose-deep" />
+          <button type="submit" class="sm:col-span-2 love-btn px-4 py-2.5 rounded-2xl text-white text-xs font-semibold">
+            + Sumar
+          </button>
+        </form>
+
+        <div id="destinations-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         PESTAÑA 5: BUZÓN PRIVADO (AMOR + PUENTE DE PAZ)
+    ======================================================= -->
+    <section id="tab-buzon" class="tab-view">
+      <header class="text-center max-w-2xl mx-auto mb-6">
+        <span class="text-[11px] uppercase tracking-[0.24em] text-rose-deep font-semibold">Solo Para Nosotros Dos</span>
+        <h2 class="font-serif text-4xl sm:text-5xl text-berry font-bold mt-1">Nuestro Buzón</h2>
+        <p class="text-xs sm:text-sm text-stone-600 mt-2">
+          Un refugio para escribirnos cuando nos extrañamos y un puente sin orgullo para encontrarnos cuando nos cuesta ceder.
+        </p>
+      </header>
+
+      <!-- Pantalla de bloqueo por PIN si aún no se identificó -->
+      <div id="mailbox-locked-view" class="max-w-md mx-auto lux-card p-8 text-center">
+        <div class="w-14 h-14 rounded-full bg-rose-mist border border-gold/40 flex items-center justify-center text-2xl mx-auto mb-4">🔐</div>
+        <h3 class="font-serif text-3xl font-bold text-berry">Buzón Privado</h3>
+        <p class="text-xs text-stone-600 mt-2 mb-6 leading-relaxed">
+          Ingresa tu código personal (<strong class="text-berry">Kathy</strong> o <strong class="text-berry">Denis</strong>) para leer y escribir cartas de amor o abrir el Puente de Paz.
+        </p>
+        <button id="unlock-mailbox-btn" type="button" class="love-btn px-7 py-3 rounded-full text-white text-xs font-semibold uppercase tracking-wider">
+          Desbloquear con mi PIN
+        </button>
+      </div>
+
+      <!-- Contenido del Buzón desbloqueado -->
+      <div id="mailbox-unlocked-view" class="hidden max-w-3xl mx-auto">
+
+        <!-- Switcher de modo: Amor vs Puente de Paz -->
+        <div class="grid grid-cols-2 gap-2.5 p-1.5 rounded-2xl bg-white/90 border border-rose-soft shadow-sm mb-6">
+          <button id="mode-love-btn" type="button" class="py-3 rounded-xl text-xs sm:text-sm font-bold transition bg-gradient-to-r from-berry to-rose-deep text-white shadow">
+            💌 Cartas de Amor
+          </button>
+          <button id="mode-peace-btn" type="button" class="py-3 rounded-xl text-xs sm:text-sm font-bold transition text-berry hover:bg-rose-mist">
+            🕊️ Puente de Paz
+          </button>
+        </div>
+
+        <!-- SUBVISTA A: MODO AMOR -->
+        <div id="panel-love">
+          <form id="love-letter-form" class="lux-card p-5 sm:p-6 mb-6 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-serif text-2xl font-bold text-berry">Dejar una nota con amor</h3>
+              <select id="love-tag" class="px-3 py-1.5 rounded-full bg-rose-mist border border-rose-soft text-[11px] font-semibold text-berry">
+                <option value="Te extraño mucho">Te extraño mucho</option>
+                <option value="Solo porque te amo">Solo porque te amo</option>
+                <option value="Después de un turno pesado">Después de un turno pesado</option>
+                <option value="Gracias por existir">Gracias por existir</option>
+                <option value="Promesa pendiente">Promesa pendiente</option>
+              </select>
+            </div>
+            <input id="love-title" type="text" placeholder="Título de tu carta (opcional)..." class="w-full px-4 py-2.5 rounded-xl bg-rose-mist/50 border border-rose-soft text-xs sm:text-sm focus:outline-none focus:border-rose-deep" />
+            <textarea id="love-body" rows="4" placeholder="Escríbele algo que le saque una sonrisa hoy..." class="w-full px-4 py-3 rounded-xl bg-rose-mist/50 border border-rose-soft text-xs sm:text-sm focus:outline-none focus:border-rose-deep" required></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] text-stone-500">Se guarda en la nube para que lo lea desde su celular.</span>
+              <button type="submit" class="love-btn px-6 py-2.5 rounded-full text-white text-xs font-semibold">
+                Enviar al buzón 💌
+              </button>
+            </div>
+          </form>
+
+          <div id="love-messages-list" class="space-y-4"></div>
+        </div>
+
+        <!-- SUBVISTA B: MODO PUENTE DE PAZ (ANTI-ORGULLO) -->
+        <div id="panel-peace" class="hidden space-y-6">
+
+          <!-- 1. Botiquín de Memoria (Recordatorio Anti-Impulso) -->
+          <div class="gold-border-card p-4 sm:p-5 flex items-center gap-4">
+            <img id="anti-pride-photo" src="assets/images/photo-01.jpg" alt="Nosotros felices" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border border-gold/40 flex-shrink-0 shadow" />
+            <div>
+              <p class="text-[10px] uppercase tracking-[0.2em] text-gold-dark font-bold">Respira antes de herir</p>
+              <p class="font-serif text-lg sm:text-xl text-berry font-semibold leading-snug">
+                “Ustedes cruzan aeropuertos para abrazarse. El enemigo es el problema, nunca el otro.”
+              </p>
+            </div>
+          </div>
+
+          <!-- 2. Botón Bandera Blanca (1 solo toque, sin ego) -->
+          <div class="lux-card p-5 sm:p-6">
+            <h3 class="font-serif text-2xl font-bold text-berry">🏳️ Bandera Blanca en 1 toque</h3>
+            <p class="text-xs text-stone-600 mt-1 mb-4">
+              Cuando el orgullo no te deja escribir un texto largo, toca una señal suave para bajar la guardia sin sentir que pierdes:
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <button type="button" class="whiteflag-btn text-left p-3.5 rounded-2xl border border-rose-soft bg-rose-mist/60 hover:bg-rose-soft/60 transition text-xs text-berry font-medium" data-flag="Sigo dolido/a, pero te amo más que esta pelea. No quiero que nos hagamos daño.">
+                🤍 “Sigo dolido/a, pero te amo más que esta pelea.”
+              </button>
+              <button type="button" class="whiteflag-btn text-left p-3.5 rounded-2xl border border-rose-soft bg-rose-mist/60 hover:bg-rose-soft/60 transition text-xs text-berry font-medium" data-flag="No quiero irnos a dormir enojados. ¿Hagamos tregua y hablamos con calma hoy?">
+                🌙 “No quiero dormir enojados. ¿Hablamos con calma?”
+              </button>
+              <button type="button" class="whiteflag-btn text-left p-3.5 rounded-2xl border border-rose-soft bg-rose-mist/60 hover:bg-rose-soft/60 transition text-xs text-berry font-medium" data-flag="Me cuesta ceder, lo sé… pero te extraño y prefiero estar bien contigo que tener la razón.">
+                🫂 “Me cuesta ceder, pero prefiero estar bien contigo.”
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. Temporizador de Enfriamiento con Amor (Adiós ley del hielo) -->
+          <div class="lux-card p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h3 class="font-serif text-2xl font-bold text-berry">⏳ Pausa con Amor (sin ley del hielo)</h3>
+              <button id="clear-cooldown-btn" type="button" class="hidden text-[11px] font-bold text-rose-deep underline">Terminar pausa</button>
+            </div>
+            <p class="text-xs text-stone-600 mb-4">
+              Si estás muy caliente para hablar, avísale con cariño que necesitas un respiro y a qué hora vuelves:
+            </p>
+            <div id="cooldown-active-box" class="hidden mb-4 p-4 rounded-2xl bg-amber-50 border border-gold/40 text-center">
+              <p id="cooldown-box-msg" class="text-xs sm:text-sm font-medium text-berry"></p>
+              <p id="cooldown-box-time" class="font-serif text-2xl font-bold text-rose-deep mt-1"></p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="cooldown-btn px-4 py-2 rounded-full border border-gold/40 bg-white text-xs font-semibold text-berry hover:bg-amber-50" data-mins="30">Respiro de 30 min</button>
+              <button type="button" class="cooldown-btn px-4 py-2 rounded-full border border-gold/40 bg-white text-xs font-semibold text-berry hover:bg-amber-50" data-mins="60">Respiro de 1 hora</button>
+              <button type="button" class="cooldown-btn px-4 py-2 rounded-full border border-gold/40 bg-white text-xs font-semibold text-berry hover:bg-amber-50" data-mins="120">Respiro de 2 horas</button>
+            </div>
+          </div>
+
+          <!-- 4. Carta Guiada Anti-Ataque -->
+          <form id="peace-letter-form" class="lux-card p-5 sm:p-6 space-y-3.5">
+            <div>
+              <h3 class="font-serif text-2xl font-bold text-berry">🕊️ Carta Guiada Sin Herirnos</h3>
+              <p class="text-xs text-stone-500">Habla desde lo que sientes (sin ataques) para que el otro pueda escucharte sin ponerse a la defensiva.</p>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-berry mb-1.5">1. Lo que sentí hoy fue…</label>
+              <div id="feeling-chips" class="flex flex-wrap gap-1.5 mb-2">
+                <button type="button" class="feeling-chip px-3 py-1 rounded-full text-xs border border-rose-soft bg-white text-berry" data-val="Tristeza">Tristeza</button>
+                <button type="button" class="feeling-chip px-3 py-1 rounded-full text-xs border border-rose-soft bg-white text-berry" data-val="Incomprensión">Incomprensión</button>
+                <button type="button" class="feeling-chip px-3 py-1 rounded-full text-xs border border-rose-soft bg-white text-berry" data-val="Soledad / distancia">Soledad / distancia</button>
+                <button type="button" class="feeling-chip px-3 py-1 rounded-full text-xs border border-rose-soft bg-white text-berry" data-val="Miedo a perderte">Miedo a perderte</button>
+                <button type="button" class="feeling-chip px-3 py-1 rounded-full text-xs border border-rose-soft bg-white text-berry" data-val="Frustración">Frustración</button>
+              </div>
+              <input id="peace-feeling" type="text" placeholder="O escribe cómo te sientes..." class="w-full px-3.5 py-2 rounded-xl bg-rose-mist/50 border border-rose-soft text-xs focus:outline-none focus:border-rose-deep" />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-berry mb-1">2. Lo que me dolió específicamente fue…</label>
+              <textarea id="peace-hurt" rows="2" placeholder="Describe el momento sin decir 'tú siempre' o 'tú nunca'..." class="w-full px-3.5 py-2.5 rounded-xl bg-rose-mist/50 border border-rose-soft text-xs focus:outline-none focus:border-rose-deep" required></textarea>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-berry mb-1">3. Lo que necesito de ti ahora es…</label>
+              <input id="peace-need" type="text" placeholder="Ej. Que me escuches sin interrumpir, una llamada, un abrazo en el próximo viaje..." class="w-full px-3.5 py-2.5 rounded-xl bg-rose-mist/50 border border-rose-soft text-xs focus:outline-none focus:border-rose-deep" required />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-gold-dark mb-1">4. Mi parte / lo que reconozco que puedo mejorar (desarma el orgullo) ✨</label>
+              <input id="peace-mypart" type="text" placeholder="Ej. Me cerré por orgullo / debí decírtelo con más calma..." class="w-full px-3.5 py-2.5 rounded-xl bg-amber-50/70 border border-gold/30 text-xs focus:outline-none focus:border-gold" />
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+              <button type="submit" class="love-btn px-6 py-2.5 rounded-full text-white text-xs font-semibold">
+                Enviar al Puente de Paz 🕊️
+              </button>
+            </div>
+          </form>
+
+          <!-- 5. Cartas de Tregua Activas & Tormentas Superadas -->
+          <div>
+            <h4 class="font-serif text-2xl font-bold text-berry mb-3">Conversaciones del Puente de Paz</h4>
+            <div id="peace-messages-list" class="space-y-4"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       NAVEGACIÓN INFERIOR FLOTANTE (5 PESTAÑAS)
+  ========================================================= -->
+  <nav class="bottom-dock" aria-label="Navegación principal">
+    <button class="dock-btn active" data-tab="inicio" type="button">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z" /></svg>
+      <span>Inicio</span>
+    </button>
+    <button class="dock-btn" data-tab="historia" type="button">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+      <span>Historia</span>
+    </button>
+    <button class="dock-btn" data-tab="atlas" type="button">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+      <span>Atlas</span>
+    </button>
+    <button class="dock-btn" data-tab="viajes" type="button">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg>
+      <span>Viajes</span>
+    </button>
+    <button class="dock-btn" data-tab="buzon" type="button">
+      <span id="mailbox-dock-badge" class="dock-badge hidden">0</span>
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+      <span>Buzón</span>
+    </button>
+  </nav>
+
+  <!-- =========================================================
+       MODAL 1: ACTA DE COMPROMISO (TARJETA DE MATRIMONIO)
+  ========================================================= -->
+  <div id="pact-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Acta de Compromiso">
+    <div class="modal-sheet parchment-sheet p-6 sm:p-8 relative text-center">
+      <button id="close-pact-modal" type="button" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/80 text-berry text-xl flex items-center justify-center hover:bg-rose-mist" aria-label="Cerrar">&times;</button>
+
+      <span class="inline-block px-3 py-1 rounded-full bg-amber-100/80 border border-gold/40 text-[10px] uppercase tracking-[0.24em] text-gold-dark font-bold mb-3">
+        Documento Oficial del Corazón
+      </span>
+      <h3 class="font-serif text-3xl sm:text-4xl font-bold text-berry">Acta de Compromiso</h3>
+      <p class="font-serif italic text-rose-deep text-lg mt-1">Denis &amp; Kathy • Rumbo a ser Esposos</p>
+
+      <div class="my-5 p-4 sm:p-5 rounded-2xl bg-white/80 border border-gold/30 text-left space-y-2.5 text-xs sm:text-sm text-stone-700 leading-relaxed">
+        <p>Nosotros, <strong>Denis</strong> y <strong>Kathy</strong>, declaramos solemnemente ante nuestro amor que nos comprometemos a:</p>
+        <ul class="space-y-1.5 pl-1">
+          <li>💍 <strong>Elegirnos siempre</strong>, incluso en los días difíciles o a distancia.</li>
+          <li>🕊️ <strong>No pelear para herirnos</strong>, sino hablar con calma para entendernos.</li>
+          <li>🌙 <strong>Jamás irnos a dormir enojados</strong> ni aplicar la ley del hielo.</li>
+          <li>✈️ <strong>Seguir construyendo</strong> nuestros sueños, empresas y futuro hogar juntos.</li>
+        </ul>
+      </div>
+
+      <!-- Estado de firmas -->
+      <div class="grid grid-cols-2 gap-3 mb-6">
+        <div class="p-3 rounded-xl bg-white/90 border border-rose-soft">
+          <p class="text-[10px] uppercase tracking-widest text-stone-400">Firma Denis</p>
+          <p id="sign-status-denis" class="font-serif text-xl font-bold text-berry mt-1">Firmado ✓</p>
+        </div>
+        <div class="p-3 rounded-xl bg-white/90 border border-rose-soft">
+          <p class="text-[10px] uppercase tracking-widest text-stone-400">Firma Kathy</p>
+          <p id="sign-status-kathy" class="font-serif text-xl font-bold text-stone-400 mt-1">Pendiente…</p>
+        </div>
+      </div>
+
+      <p class="text-xs font-semibold text-berry mb-3">¿Aceptas firmar este compromiso de amor eterno?</p>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="pact-yes-btn" type="button" class="love-btn w-full sm:w-auto px-7 py-3 rounded-full text-white text-xs sm:text-sm font-bold">
+          💍 Sí, acepto y firmo
+        </button>
+        <button id="pact-no-btn" type="button" class="w-full sm:w-auto px-6 py-3 rounded-full bg-white border border-stone-300 text-stone-600 text-xs sm:text-sm font-semibold hover:bg-stone-100 transition">
+          😒 No
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: BROMA DEL PERRO ENOJADO (SI PRESIONA "NO")
+  ========================================================= -->
+  <div id="dog-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="¡Cómo que no!">
+    <div class="modal-sheet bg-white p-6 text-center border-2 border-rose-deep/40 shadow-2xl max-w-sm">
+      <img src="assets/images/perro-enojado.webp" alt="Perro enojado cerrando la luna del auto" class="w-full rounded-2xl shadow-lg mb-4 border border-rose-soft" />
+      <h3 id="dog-joke-title" class="font-serif text-3xl font-bold text-berry">¿Cómo que NO? 🤨</h3>
+      <p id="dog-joke-body" class="text-xs sm:text-sm text-stone-600 mt-2 mb-5">
+        El perrito ya te miró feo y te está cerrando la luna. Vuelve a intentarlo correctamente.
+      </p>
+      <button id="dog-ok-btn" type="button" class="love-btn w-full py-3 rounded-full text-white text-xs sm:text-sm font-bold">
+        Está bien… ¡vuelvo a decir SÍ! 😅💍
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: IDENTIFICACIÓN POR PIN (DRGP / KMPV)
+  ========================================================= -->
+  <div id="pin-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Identificación con PIN">
+    <div class="modal-sheet bg-white p-6 sm:p-7 text-center border border-gold/40 shadow-2xl max-w-sm relative">
+      <button id="close-pin-modal" type="button" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-rose-mist text-berry text-lg flex items-center justify-center">&times;</button>
+      <div class="w-12 h-12 rounded-full bg-rose-mist border border-gold/40 flex items-center justify-center text-xl mx-auto mb-3">🔑</div>
+      <h3 class="font-serif text-3xl font-bold text-berry">¿Quién eres?</h3>
+      <p class="text-xs text-stone-500 mt-1 mb-5">Ingresa tu clave de 4 letras (Kathy o Denis) para desbloquear tu perfil y el buzón.</p>
+
+      <form id="pin-form" class="space-y-4">
+        <input id="pin-input" type="password" maxlength="4" autocomplete="off" placeholder="• • • •" class="w-full text-center tracking-[0.6em] uppercase font-bold text-2xl py-3 rounded-2xl bg-rose-mist/70 border border-rose-deep/30 text-berry focus:outline-none focus:border-berry" required />
+        <p id="pin-error" class="hidden text-xs text-rose-deep font-semibold"></p>
+        <button type="submit" class="love-btn w-full py-3 rounded-full text-white text-xs font-bold uppercase tracking-wider">
+          Entrar
+        </button>
+      </form>
+
+      <div id="pin-logout-area" class="hidden mt-4 pt-4 border-t border-rose-soft">
+        <button id="pin-logout-btn" type="button" class="text-xs font-semibold text-stone-500 underline">
+          Cerrar sesión / cambiar de usuario
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 4: EDITAR PRÓXIMO REENCUENTRO
+  ========================================================= -->
+  <div id="reunion-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Próximo reencuentro">
+    <div class="modal-sheet bg-white p-6 border border-gold/40 shadow-2xl max-w-sm relative">
+      <button id="close-reunion-modal" type="button" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-rose-mist text-berry text-lg flex items-center justify-center">&times;</button>
+      <h3 class="font-serif text-2xl font-bold text-berry mb-1">✈️ Próximo Reencuentro</h3>
+      <p class="text-xs text-stone-500 mb-4">Guardemos cuándo y dónde será nuestro próximo abrazo.</p>
+      <form id="reunion-form" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-berry mb-1">Fecha</label>
+          <input id="reunion-date-input" type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-rose-mist/60 border border-rose-soft text-xs focus:outline-none" required />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-berry mb-1">Ciudad</label>
+          <input id="reunion-city-input" type="text" placeholder="Andahuaylas / Huaraz / Lima" class="w-full px-3.5 py-2.5 rounded-xl bg-rose-mist/60 border border-rose-soft text-xs focus:outline-none" required />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-berry mb-1">Nota</label>
+          <input id="reunion-note-input" type="text" placeholder="Abrazarnos sin soltarnos" class="w-full px-3.5 py-2.5 rounded-xl bg-rose-mist/60 border border-rose-soft text-xs focus:outline-none" />
+        </div>
+        <button type="submit" class="love-btn w-full py-2.5 rounded-full text-white text-xs font-bold">Guardar fecha</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       LIGHTBOX UNIVERSAL (FOTOS & RECUERDOS CON SWIPE)
+  ========================================================= -->
+  <div id="lightbox-modal" role="dialog" aria-modal="true" aria-label="Visualizador de recuerdos">
+    <button id="lb-close" type="button" class="absolute top-4 right-4 text-white/85 hover:text-white text-3xl w-11 h-11 flex items-center justify-center z-50" aria-label="Cerrar">&times;</button>
+    <button id="lb-prev" type="button" class="absolute left-3 top-1/2 -translate-y-1/2 text-white bg-black/45 hover:bg-black/75 p-3 rounded-full z-50" aria-label="Anterior">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+    </button>
+    <button id="lb-next" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-white bg-black/45 hover:bg-black/75 p-3 rounded-full z-50" aria-label="Siguiente">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+    </button>
+    <div class="flex flex-col items-center max-w-xl w-full px-2">
+      <img id="lightbox-img" class="lightbox-img" src="" alt="Recuerdo" />
+      <p id="lightbox-caption" class="font-serif italic text-rose-soft text-lg text-center mt-4"></p>
+      <span id="lightbox-index" class="text-[11px] text-stone-400 mt-1"></span>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

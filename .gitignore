@@ -1,0 +1,16 @@
+node_modules/
+.netlify/
+.DS_Store
+Thumbs.db
+*.log
+
+# Archivos originales sin procesar en la raíz (ya organizados y optimizados en assets/)
+WhatsApp Image *
+WhatsApp Video *
+Gemini_Generated_Image_*
+Post Instagram Feed *
+Screenshot_*
+1.jpg
+hvrg-1.jpg
+hvrg-2..jpg
+gift.webp
