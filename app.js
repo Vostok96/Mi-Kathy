@@ -14,8 +14,41 @@ const PUSH_CONFIG = {
     "BC5Szq4NuMJ-_pg81jfCB_n_dQFwf9MAna0k_ma2GntEP5FE7eQXztoB7RHM8K57XneN73p46u9vhIZmvT9Ct5U",
 };
 
+const APP_VERSION = "20261201-2";
 const LOCAL_STORAGE_KEY = "mi_kathy_state_v1";
 const PIN_STORAGE_KEY = "mi_kathy_pin_v1";
+
+/* -------------------------------------------------------------------------
+   ACTUALIZACIÓN AUTOMÁTICA DE CACHÉ (EVITA VERSIONES ANTIGUAS EN MÓVIL)
+------------------------------------------------------------------------- */
+async function checkAppVersionAndReload() {
+  if (window.location.protocol === "file:") return;
+  try {
+    const res = await fetch(`version.json?t=${Date.now()}`, {
+      cache: "no-store",
+      headers: { "Cache-Control": "no-cache" },
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    const remoteVersion = data && data.version;
+    if (!remoteVersion || remoteVersion === APP_VERSION) return;
+
+    const reloadGuardKey = `mi_kathy_reloaded_${remoteVersion}`;
+    if (sessionStorage.getItem(reloadGuardKey)) return;
+    sessionStorage.setItem(reloadGuardKey, "1");
+
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    }
+
+    const url = new URL(window.location.href);
+    url.searchParams.set("v", remoteVersion);
+    window.location.replace(url.toString());
+  } catch {
+    // Sin conexión o entorno local: continuar normalmente
+  }
+}
 
 /* -------------------------------------------------------------------------
    DATOS MULTIMEDIA: POLAROIDS, GALERÍA Y VIDEOS
@@ -2155,6 +2188,7 @@ function initEvents() {
    ARRANQUE GENERAL
 ------------------------------------------------------------------------- */
 document.addEventListener("DOMContentLoaded", () => {
+  checkAppVersionAndReload();
   renderMonthlyCelebration();
   initEnvelopeAndAudio();
   startLiveCounters();
@@ -2168,6 +2202,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Refresco suave cada 30 segundos para mantener ambos celulares al día
   setInterval(() => {
-    if (document.visibilityState === "visible") syncFromCloud();
+    if (document.visibilityState === "visible") {
+      syncFromCloud();
+      checkAppVersionAndReload();
+    }
   }, 30000);
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      checkAppVersionAndReload();
+      syncFromCloud();
+    }
+  });
 });
