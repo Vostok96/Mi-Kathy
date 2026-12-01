@@ -696,19 +696,30 @@ function initParticles() {
     h = canvas.height = window.innerHeight;
   });
 
-  const count = window.innerWidth < 768 ? 14 : 24;
-  const particles = Array.from({ length: count }, () => ({
-    x: Math.random() * w,
-    y: Math.random() * h - h,
-    size: Math.random() * 6 + 4,
-    speedX: (Math.random() - 0.5) * 0.9,
-    speedY: Math.random() * 0.9 + 0.55,
-    rot: Math.random() * Math.PI * 2,
-    rotSpeed: (Math.random() - 0.5) * 0.025,
-    osc: Math.random() * 0.018 + 0.008,
-    color: Math.random() > 0.42 ? "rgba(230, 118, 150, 0.42)" : "rgba(245, 212, 133, 0.55)",
-    petal: Math.random() > 0.35,
-  }));
+  const celebration = getMonthlyCelebrationInfo();
+  const isChristmasDay = celebration.active && celebration.isDecember;
+  const count = window.innerWidth < 768 ? (isChristmasDay ? 22 : 14) : (isChristmasDay ? 34 : 24);
+  const particles = Array.from({ length: count }, (_, idx) => {
+    const isSnow = isChristmasDay && idx % 2 === 0;
+    return {
+      x: Math.random() * w,
+      y: Math.random() * h - h,
+      size: isSnow ? Math.random() * 3.4 + 2.2 : Math.random() * 6 + 4,
+      speedX: (Math.random() - 0.5) * (isSnow ? 0.55 : 0.9),
+      speedY: Math.random() * 0.85 + (isSnow ? 0.45 : 0.55),
+      rot: Math.random() * Math.PI * 2,
+      rotSpeed: (Math.random() - 0.5) * 0.025,
+      osc: Math.random() * 0.018 + 0.008,
+      color: isSnow
+        ? Math.random() > 0.3
+          ? "rgba(255, 255, 255, 0.85)"
+          : "rgba(245, 212, 133, 0.78)"
+        : Math.random() > 0.42
+        ? "rgba(230, 118, 150, 0.42)"
+        : "rgba(245, 212, 133, 0.55)",
+      kind: isSnow ? "snow" : Math.random() > 0.35 ? "petal" : "sparkle",
+    };
+  });
 
   function loop() {
     ctx.clearRect(0, 0, w, h);
@@ -724,15 +735,208 @@ function initParticles() {
       ctx.translate(p.x, p.y);
       ctx.rotate(p.rot);
       ctx.fillStyle = p.color;
-      ctx.beginPath();
-      if (p.petal) ctx.ellipse(0, 0, p.size, p.size * 1.45, Math.PI / 4, 0, Math.PI * 2);
-      else ctx.arc(0, 0, p.size * 0.35, 0, Math.PI * 2);
-      ctx.fill();
+      if (p.kind === "snow") {
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 1.1;
+        for (let a = 0; a < 3; a++) {
+          ctx.beginPath();
+          ctx.moveTo(-p.size, 0);
+          ctx.lineTo(p.size, 0);
+          ctx.stroke();
+          ctx.rotate(Math.PI / 3);
+        }
+      } else {
+        ctx.beginPath();
+        if (p.kind === "petal") ctx.ellipse(0, 0, p.size, p.size * 1.45, Math.PI / 4, 0, Math.PI * 2);
+        else ctx.arc(0, 0, p.size * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     }
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
+}
+
+/* -------------------------------------------------------------------------
+   MESIVERSARIO AUTOMÁTICO (CADA DÍA 1 HASTA LAS 23:59:59 HORA PERÚ)
+   + EDICIÓN NAVIDEÑA EN DICIEMBRE
+------------------------------------------------------------------------- */
+const MONTH_NAMES_ES = [
+  "Enero",
+  "Febrero",
+  "Marzo",
+  "Abril",
+  "Mayo",
+  "Junio",
+  "Julio",
+  "Agosto",
+  "Septiembre",
+  "Octubre",
+  "Noviembre",
+  "Diciembre",
+];
+
+function getPeruNowParts() {
+  const peruMs = Date.now() - 5 * 3600 * 1000;
+  const d = new Date(peruMs);
+  return {
+    year: d.getUTCFullYear(),
+    month: d.getUTCMonth() + 1,
+    day: d.getUTCDate(),
+    hour: d.getUTCHours(),
+    minute: d.getUTCMinutes(),
+    second: d.getUTCSeconds(),
+    remainingSecOfDay:
+      (23 - d.getUTCHours()) * 3600 +
+      (59 - d.getUTCMinutes()) * 60 +
+      (59 - d.getUTCSeconds()),
+  };
+}
+
+function getMonthlyCelebrationInfo() {
+  const params = new URLSearchParams(window.location.search);
+  const previewParam = (params.get("celebrar") || "").toLowerCase();
+  const forcePreview = previewParam === "1" || previewParam === "navidad" || previewParam === "true";
+
+  const now = getPeruNowParts();
+  const active = forcePreview || now.day === 1;
+  const isDecember = previewParam === "navidad" ? true : now.month === 12;
+
+  // Novios desde el 1 de marzo de 2026
+  const monthsSince = Math.max(1, (now.year - 2026) * 12 + (now.month - 3));
+  const years = Math.floor(monthsSince / 12);
+  const remMonths = monthsSince % 12;
+
+  let milestonePhrase = `${monthsSince} ${monthsSince === 1 ? "mes" : "meses"}`;
+  if (years >= 1 && remMonths === 0) {
+    milestonePhrase = `${years} ${years === 1 ? "año" : "años"}`;
+  } else if (years >= 1) {
+    milestonePhrase = `${years} ${years === 1 ? "año" : "años"} y ${remMonths} ${remMonths === 1 ? "mes" : "meses"}`;
+  }
+
+  return {
+    active,
+    isDecember,
+    monthName: MONTH_NAMES_ES[(now.month - 1 + 12) % 12],
+    monthsSince,
+    milestonePhrase,
+    remainingSecOfDay: now.remainingSecOfDay,
+  };
+}
+
+function formatHms(totalSec) {
+  const s = Math.max(0, totalSec);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+}
+
+function renderMonthlyCelebration() {
+  const info = getMonthlyCelebrationInfo();
+  const card = document.getElementById("monthly-celebration-card");
+  if (!card) return;
+
+  const envBadge = document.getElementById("envelope-top-badge");
+  const envSub = document.getElementById("envelope-subtitle");
+
+  if (!info.active) {
+    card.classList.add("hidden");
+    if (envBadge) envBadge.textContent = "RyM • Edición Única";
+    if (envSub) envSub.textContent = "Nuestro rincón eterno, hecho con todo el amor de Denis para ti.";
+    return;
+  }
+
+  card.classList.remove("hidden");
+
+  const garland = document.getElementById("festive-garland-bar");
+  const pill = document.getElementById("celebration-pill");
+  const countdown = document.getElementById("celebration-countdown");
+  const heading = document.getElementById("celebration-heading");
+  const copy = document.getElementById("celebration-copy");
+  const giftLabel = document.getElementById("open-month-gift-label");
+  const giftEmoji = document.getElementById("gift-emoji-badge");
+  const giftKicker = document.getElementById("gift-kicker");
+  const giftTitle = document.getElementById("gift-title");
+  const giftMessage = document.getElementById("gift-message");
+  const giftCoupon = document.getElementById("gift-coupon-text");
+
+  if (garland) garland.classList.toggle("hidden", !info.isDecember);
+
+  if (countdown) {
+    countdown.textContent = `⏳ Solo por hoy · quedan ${formatHms(info.remainingSecOfDay)}`;
+  }
+
+  if (info.isDecember) {
+    if (envBadge) envBadge.textContent = `🎄 Hoy celebramos ${info.milestonePhrase} juntos • 1 de Diciembre`;
+    if (envSub) envSub.textContent = "Un mes más eligiéndonos… justo cuando empieza la magia de nuestra Navidad.";
+    if (pill) pill.textContent = `🎄 Mesiversario Navideño • 1 de ${info.monthName}`;
+    if (heading) {
+      heading.innerHTML = `¡Felices ${escapeHtml(info.milestonePhrase)}, <span class="gold-shimmer italic font-normal">mi Kathy</span>!`;
+    }
+    if (copy) {
+      copy.textContent =
+        "Un mes más eligiéndonos… y esta vez con la magia navideña encendiendo diciembre. Y lo más hermoso: en solo 4 días celebramos un año desde que empezó nuestra historia en Yungay.";
+    }
+    if (giftLabel) giftLabel.textContent = `Abrir regalito de nuestros ${info.milestonePhrase}`;
+    if (giftEmoji) giftEmoji.textContent = "🎄";
+    if (giftKicker) giftKicker.textContent = `Edición Navideña • 1 de Diciembre`;
+    if (giftTitle) giftTitle.textContent = `Nuestros ${info.milestonePhrase} + Navidad`;
+    if (giftMessage) {
+      giftMessage.textContent =
+        "Gracias por cada vuelo, cada sonrisa, cada abrazo que cura el cansancio y por seguir construyendo este camino conmigo. Aunque diciembre nos encuentre entre montañas, mi mejor regalo de Navidad siempre serás tú, mi Kathy.";
+    }
+    if (giftCoupon) {
+      giftCoupon.textContent =
+        "Vale por una noche navideña abrazados bajo las luces, taquitos al pastor con mucho limón, películas y la promesa de elegirnos siempre.";
+    }
+  } else {
+    if (envBadge) envBadge.textContent = `✨ Hoy celebramos ${info.milestonePhrase} juntos • 1 de ${info.monthName}`;
+    if (envSub) envSub.textContent = "Otro primero de mes eligiéndonos y sumando capítulos a nuestra historia.";
+    if (pill) pill.textContent = `✨ Día 1 • Nuestro Mesiversario (${info.monthName})`;
+    if (heading) {
+      heading.innerHTML = `¡Felices ${escapeHtml(info.milestonePhrase)}, <span class="gold-shimmer italic font-normal">mi Kathy</span>!`;
+    }
+    if (copy) {
+      copy.textContent =
+        "Cada primero de mes nuestra web se viste de fiesta para recordarte que eres la mejor decisión de mi vida. Gracias por caminar conmigo incluso a la distancia.";
+    }
+    if (giftLabel) giftLabel.textContent = `Abrir regalito de nuestros ${info.milestonePhrase}`;
+    if (giftEmoji) giftEmoji.textContent = "🎁";
+    if (giftKicker) giftKicker.textContent = `Regalo del Día 1 • ${info.monthName}`;
+    if (giftTitle) giftTitle.textContent = `¡Felices ${info.milestonePhrase} juntos!`;
+    if (giftMessage) {
+      giftMessage.textContent =
+        "Un mes más sumando sueños, risas y ganas de abrazarnos. No importa cuántos kilómetros nos separen hoy: mi corazón siempre celebra contigo cada día 1.";
+    }
+    if (giftCoupon) {
+      giftCoupon.textContent =
+        "Vale por una cita especial en nuestro próximo reencuentro: tu comida favorita, abrazos infinitos y cero orgullo.";
+    }
+  }
+}
+
+function burstFestive(x, y, count = 14) {
+  const info = getMonthlyCelebrationInfo();
+  const icons = info.isDecember ? ["❤️", "✨", "❄️", "🎄", "💛"] : ["❤️", "✨", "💛", "🌸"];
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement("div");
+    el.textContent = icons[i % icons.length];
+    el.style.position = "fixed";
+    el.style.left = `${x + (Math.random() * 70 - 35)}px`;
+    el.style.top = `${y}px`;
+    el.style.fontSize = `${16 + Math.random() * 10}px`;
+    el.style.pointerEvents = "none";
+    el.style.zIndex = "220";
+    el.style.transition = "transform 1.8s ease-out, opacity 1.8s ease-out";
+    document.body.appendChild(el);
+    requestAnimationFrame(() => {
+      el.style.transform = `translate(${(Math.random() - 0.5) * 190}px, -${130 + Math.random() * 140}px) scale(1.25) rotate(${Math.random() * 80 - 40}deg)`;
+      el.style.opacity = "0";
+    });
+    setTimeout(() => el.remove(), 1850);
+  }
 }
 
 /* -------------------------------------------------------------------------
@@ -759,6 +963,7 @@ function startLiveCounters() {
       }
     }
     renderCooldownClock();
+    renderMonthlyCelebration();
   }
 
   tick();
@@ -1903,12 +2108,54 @@ function initEvents() {
       showToast("🕊️ Carta enviada al Puente de Paz");
     });
   });
+
+  // Eventos del Detalle Especial de Mesiversario (Día 1)
+  const monthGiftModal = document.getElementById("month-gift-modal");
+  const openMonthGiftBtn = document.getElementById("open-month-gift-btn");
+  const closeMonthGiftBtn = document.getElementById("close-month-gift-modal");
+  const claimMonthGiftBtn = document.getElementById("claim-month-gift-btn");
+
+  if (openMonthGiftBtn && monthGiftModal) {
+    openMonthGiftBtn.addEventListener("click", (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      burstFestive(rect.left + rect.width / 2, rect.top, 16);
+      monthGiftModal.classList.add("active");
+    });
+  }
+  if (closeMonthGiftBtn && monthGiftModal) {
+    closeMonthGiftBtn.addEventListener("click", () => monthGiftModal.classList.remove("active"));
+    monthGiftModal.addEventListener("click", (e) => {
+      if (e.target === monthGiftModal) monthGiftModal.classList.remove("active");
+    });
+  }
+  if (claimMonthGiftBtn && monthGiftModal) {
+    claimMonthGiftBtn.addEventListener("click", () => {
+      burstFestive(window.innerWidth / 2, window.innerHeight / 2, 20);
+      mutateState("send_heart", {}, (st) => {
+        st.hearts = (st.hearts || 0) + 1;
+      });
+      monthGiftModal.classList.remove("active");
+      showToast("🎄❤️ ¡Feliz mesiversario, mi amor! Tu vale quedó guardado.");
+    });
+  }
+
+  // Mini polaroids navideñas -> abrir en lightbox
+  const festiveLightboxPhotos = [
+    { src: "assets/images/hero-kiss.jpg", caption: "Nuestro beso bajo las luces navideñas 🎄" },
+    { src: "assets/images/photo-05.jpg", caption: "Nuestra primera Navidad juntos con gorritos 🎅❤️" },
+  ];
+  document.querySelectorAll("[data-celebration-photo]").forEach((el) => {
+    el.addEventListener("click", () => {
+      openLightbox(festiveLightboxPhotos, Number(el.dataset.celebrationPhoto) || 0);
+    });
+  });
 }
 
 /* -------------------------------------------------------------------------
    ARRANQUE GENERAL
 ------------------------------------------------------------------------- */
 document.addEventListener("DOMContentLoaded", () => {
+  renderMonthlyCelebration();
   initEnvelopeAndAudio();
   startLiveCounters();
   renderStaticGalleries();

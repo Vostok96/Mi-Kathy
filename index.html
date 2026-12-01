@@ -117,13 +117,13 @@
   ========================================================= -->
   <div id="envelope-screen">
     <div class="text-center mb-7 px-4 max-w-md">
-      <span class="inline-block px-4 py-1 text-[10px] tracking-[0.26em] font-sans font-semibold text-berry uppercase bg-white/80 backdrop-blur-sm rounded-full border border-gold/40 shadow-sm mb-3">
+      <span id="envelope-top-badge" class="inline-block px-4 py-1 text-[10px] tracking-[0.26em] font-sans font-semibold text-berry uppercase bg-white/80 backdrop-blur-sm rounded-full border border-gold/40 shadow-sm mb-3">
         RyM • Edición Única
       </span>
-      <h1 class="font-serif text-4xl sm:text-5xl text-berry font-bold tracking-tight leading-tight">
+      <h1 id="envelope-title" class="font-serif text-4xl sm:text-5xl text-berry font-bold tracking-tight leading-tight">
         Para ti, <span class="italic font-normal text-rose-deep">mi Kathy</span>
       </h1>
-      <p class="font-sans text-xs sm:text-sm text-stone-600 mt-2 font-normal">
+      <p id="envelope-subtitle" class="font-sans text-xs sm:text-sm text-stone-600 mt-2 font-normal">
         Nuestro rincón eterno, hecho con todo el amor de Denis para ti.
       </p>
     </div>
@@ -204,6 +204,61 @@
         <p id="global-cooldown-text" class="font-serif text-lg text-berry mt-1"></p>
         <p id="global-cooldown-timer" class="text-xs font-sans font-semibold text-rose-deep mt-1"></p>
       </div>
+
+      <!-- TARJETA ESPECIAL DE MESIVERSARIO (ACTIVA AUTOMÁTICAMENTE CADA DÍA 1 HASTA LAS 23:59:59) -->
+      <article id="monthly-celebration-card" class="hidden max-w-3xl mx-auto mb-10 celebration-card">
+        <!-- Guirnalda navideña editorial (visible en diciembre) -->
+        <div id="festive-garland-bar" class="hidden festive-garland" aria-hidden="true">
+          <span class="fairy-bulb gold"></span>
+          <span class="fairy-bulb rose"></span>
+          <span class="fairy-bulb pine"></span>
+          <span class="fairy-bulb gold"></span>
+          <span class="fairy-bulb rose"></span>
+          <span class="fairy-bulb gold"></span>
+          <span class="fairy-bulb pine"></span>
+          <span class="fairy-bulb rose"></span>
+          <span class="fairy-bulb gold"></span>
+          <span class="fairy-bulb pine"></span>
+          <span class="fairy-bulb rose"></span>
+          <span class="fairy-bulb gold"></span>
+        </div>
+
+        <div class="px-6 sm:px-9 pt-5 pb-7 text-center">
+          <div class="flex flex-wrap items-center justify-center gap-2 mb-3">
+            <span id="celebration-pill" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/90 border border-gold/45 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em] text-berry shadow-sm">
+              🎄 Edición Especial • 1 de Diciembre
+            </span>
+            <span id="celebration-countdown" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-rose-mist border border-rose-soft text-[10px] font-semibold text-rose-deep">
+              ⏳ Solo por hoy
+            </span>
+          </div>
+
+          <h2 id="celebration-heading" class="font-serif text-3xl sm:text-5xl font-bold text-berry leading-tight">
+            ¡Felices 9 meses, <span class="gold-shimmer italic font-normal">mi Kathy</span>!
+          </h2>
+
+          <p id="celebration-copy" class="text-xs sm:text-sm text-stone-700 leading-relaxed max-w-xl mx-auto mt-3">
+            Un mes más eligiéndonos… y esta vez con la magia navideña encendiendo diciembre. Y lo más hermoso: en solo 4 días cumplimos 1 año desde que comenzó nuestra aventura en Yungay.
+          </p>
+
+          <!-- Mini Polaroids Navideñas -->
+          <div id="celebration-photos" class="flex items-center justify-center gap-3 sm:gap-4 my-5">
+            <div class="mini-festive-polaroid w-24 sm:w-28 -rotate-3 cursor-pointer" data-celebration-photo="0">
+              <img src="assets/images/hero-kiss.jpg" alt="Nosotros bajo las luces navideñas" class="w-full aspect-square object-cover rounded" />
+            </div>
+            <div class="mini-festive-polaroid w-24 sm:w-28 rotate-3 cursor-pointer" data-celebration-photo="1">
+              <img src="assets/images/photo-05.jpg" alt="Con nuestros gorritos navideños" class="w-full aspect-square object-cover rounded" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3 mt-4">
+            <button id="open-month-gift-btn" type="button" class="love-btn px-6 py-3 rounded-full text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2">
+              <span>🎁</span>
+              <span id="open-month-gift-label">Abrir regalito de nuestros 9 meses</span>
+            </button>
+          </div>
+        </div>
+      </article>
 
       <!-- Hero Editorial -->
       <header class="text-center max-w-3xl mx-auto mb-10">
@@ -883,6 +938,38 @@
         </div>
         <button type="submit" class="love-btn w-full py-2.5 rounded-full text-white text-xs font-bold">Guardar fecha</button>
       </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 5: REGALITO DE MESIVERSARIO (DÍA 1)
+  ========================================================= -->
+  <div id="month-gift-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Regalito de mesiversario">
+    <div class="modal-sheet parchment-sheet p-6 sm:p-8 text-center relative">
+      <button id="close-month-gift-modal" type="button" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/85 text-berry text-xl flex items-center justify-center hover:bg-rose-mist" aria-label="Cerrar">&times;</button>
+
+      <div id="gift-emoji-badge" class="w-14 h-14 rounded-full bg-white border border-gold/50 flex items-center justify-center text-3xl mx-auto mb-3 shadow-md">🎁</div>
+      <span id="gift-kicker" class="inline-block px-3.5 py-1 rounded-full bg-amber-100/80 border border-gold/40 text-[10px] uppercase tracking-[0.22em] text-gold-dark font-bold">
+        Regalo Exclusivo • Día 1
+      </span>
+      <h3 id="gift-title" class="font-serif text-3xl sm:text-4xl font-bold text-berry mt-2">
+        Nuestros 9 Meses + Navidad
+      </h3>
+      <p id="gift-message" class="text-xs sm:text-sm text-stone-700 leading-relaxed mt-3">
+        Gracias por cada vuelo, cada sonrisa, cada abrazo que cura el cansancio y por seguir construyendo este camino conmigo. Aunque diciembre nos encuentre entre montañas, mi mejor regalo de Navidad ya tiene nombre y apellido: eres tú, Kathy.
+      </p>
+
+      <div class="gift-coupon p-4 sm:p-5 my-5 text-left">
+        <p class="text-[10px] uppercase tracking-[0.22em] text-gold-dark font-bold mb-1">✦ Vale de Amor Canjeable</p>
+        <p id="gift-coupon-text" class="font-serif text-xl sm:text-2xl font-bold text-berry leading-snug">
+          Vale por una noche navideña abrazados, taquitos al pastor con mucho limón, películas y la promesa de elegirnos siempre.
+        </p>
+        <p class="text-[11px] text-stone-500 mt-2">Sin fecha de vencimiento • Firmado con todo el amor de Denis</p>
+      </div>
+
+      <button id="claim-month-gift-btn" type="button" class="love-btn w-full py-3 rounded-full text-white text-xs sm:text-sm font-bold">
+        ✨ Guardar este regalo y enviarme un beso
+      </button>
     </div>
   </div>
 
